@@ -20,8 +20,8 @@
     <nav class="w-full flex items-center justify-between px-8 py-4 bg-white shadow-sm">
 
     @php
-        $active = 'text-blue-700 underline underline-offset-4';
-        $inactive = 'text-gray-700 hover:text-blue-600';
+        $active = 'text-[#01119B] underline underline-offset-4';
+        $inactive = 'text-gray-700 hover:text-[#01119B]';
     @endphp
 
     <!-- Logo kiri -->
@@ -32,13 +32,13 @@
     <!-- Nav links tengah -->
     <div class="flex items-center space-x-8 font-medium">
         <a href="{{ route('home') }}" 
-           class="{{ request()->is('/') ? $active : $inactive }}">
+        class="{{ request()->routeIs('home') ? $active : $inactive }}">
             Home
         </a>
 
         <a href="{{ route('products.index') }}" 
-           class="{{ request()->is('products*') ? $active : $inactive }}">
-            Products
+            class="{{ request()->routeIs('products.*') ? $active : $inactive }}">
+                Products
         </a>
 
     </div>

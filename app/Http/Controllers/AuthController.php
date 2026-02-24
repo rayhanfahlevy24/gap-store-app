@@ -14,27 +14,28 @@ class AuthController extends Controller
     $request->validate([
         'email' => 'required|email',
         'password' => 'required'
+    ], [
+        'email.required' => 'Email is required.',
+        'email.email' => 'Invalid email format.',
+        'password.required' => 'Password is required.'
     ]);
 
-    $credentials = $request->only('email', 'password');
-
-    if (Auth::attempt($credentials)) {
-
-        $request->session()->regenerate();
-
-        // 🔥 Cek role
-        if (Auth::user()->role === 'admin') {
-            return redirect()->route('admin.dashboard');
-        }
-
-        return redirect()->route('home');
+    if (!Auth::attempt($request->only('email', 'password'))) {
+        return back()->withErrors([
+            'email' => 'Incorrect email and password.'
+        ])->withInput();
     }
 
-    return back()->withErrors([
-        'email' => 'Email atau password salah',
-    ]);
+    $request->session()->regenerate();
+
+    if (Auth::user()->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
+
+    return redirect()->route('home');
 }
-public function logout(Request $request)
+
+    public function logout(Request $request)
     {
         Auth::logout(); // logout user
 
@@ -47,17 +48,37 @@ public function logout(Request $request)
     public function register(Request $request)
 {
     $request->validate([
-        'email' => 'required|email|unique:users,email',
-        'password' => 'required|min:6|confirmed'
+        'email' => [
+            'required',
+            'email',
+            'regex:/^[a-zA-Z0-9._%+-]+@gmail\.com$/',
+            'unique:users,email'
+        ],
+        'password' => [
+            'required',
+            'min:6',
+            'regex:/^[a-zA-Z0-9]+$/',
+            'confirmed'
+        ]
+    ], [
+        'email.required' => 'Email is required.',
+        'email.email' => 'Invalid format email.',
+        'email.regex' => 'Email must end with @gmail.com.',
+        'email.unique' => 'Email already in use.',
+        'password.required' => 'Password is required.',
+        'password.min' => 'Password must be at least 6 characters.',
+        'password.regex' => 'Passwords can only be letters and numbers.',
+        'password.confirmed' => 'Password confirmation is not the same.'
     ]);
 
     User::create([
-        'name' => 'User', // default dulu
+        'name' => 'User',
         'email' => $request->email,
         'password' => Hash::make($request->password),
     ]);
 
-    return redirect()->route('login')->with('success', 'Akun berhasil dibuat, silakan login');
+    return redirect()->route('login')
+        ->with('success', 'Account created successfully, please login.');
 }
 
 }

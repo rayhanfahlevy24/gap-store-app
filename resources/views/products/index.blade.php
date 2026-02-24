@@ -18,7 +18,7 @@
 
             <button 
                 @click="openModal({{ $product }})"
-                class="mt-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+                class="mt-2 bg-[#01119B] text-white px-4 py-2 rounded-lg hover:bg-blue-700"
             >
                 Buy
             </button>
@@ -30,7 +30,7 @@
     <div 
         x-show="showModal"
         x-transition
-        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center"
+        class="fixed inset-0 bg-black/50 flex items-center justify-center"
         x-cloak
     >
         <div class="bg-white rounded-xl p-8 w-full max-w-md relative">
@@ -54,7 +54,7 @@
                     <h3 class="font-semibold text-lg" x-text="selectedProduct.name"></h3>
 
                     <p class="text-gray-600">
-                        Harga Satuan:
+                        Unit Price:
                         Rp <span x-text="formatPrice(selectedProduct.price)"></span>
                     </p>
 
@@ -74,23 +74,39 @@
                             class="px-3 py-1 bg-gray-200 rounded">+</button>
                     </div>
 
-                    <!-- Submit Form -->
-                    <form method="POST" action="{{ route('orders.store') }}">
-                        @csrf
-                        <input type="hidden" name="product_id" :value="selectedProduct.id">
-                        <input type="hidden" name="quantity" :value="qty">
-
-                        <button 
-                            type="submit"
-                            class="w-full bg-black text-white py-2 rounded-lg hover:bg-gray-800"
-                        >
-                            Buy
-                        </button>
-                    </form>
+                    <!-- Submit Button (AJAX) -->
+                    <button 
+                        @click="submitOrder"
+                        :disabled="isLoading"
+                        class="w-full bg-[#01119B] text-white py-2 rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
+                    >
+                        <span x-show="!isLoading">Buy</span>
+                        <span x-show="isLoading">Loading...</span>
+                    </button>
                 </div>
             </template>
 
         </div>
+    </div>
+
+    <!-- Success Alert -->
+    <div 
+        x-show="showSuccess"
+        x-transition
+        class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg"
+        x-cloak
+    >
+        <p x-text="successMessage"></p>
+    </div>
+
+    <!-- Error Alert -->
+    <div 
+        x-show="showError"
+        x-transition
+        class="fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg"
+        x-cloak
+    >
+        <p x-text="errorMessage"></p>
     </div>
 
 </div>
@@ -101,6 +117,11 @@ function productPage() {
         showModal: false,
         selectedProduct: null,
         qty: 1,
+        isLoading: false,
+        showSuccess: false,
+        successMessage: '',
+        showError: false,
+        errorMessage: '',
 
         openModal(product) {
             this.selectedProduct = product
@@ -114,6 +135,54 @@ function productPage() {
 
         formatPrice(price) {
             return new Intl.NumberFormat('id-ID').format(price)
+        },
+
+        async submitOrder() {
+            this.isLoading = true
+            
+            try {
+                const response = await fetch('{{ route("orders.store") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: JSON.stringify({
+                        product_id: this.selectedProduct.id,
+                        quantity: this.qty
+                    })
+                })
+
+                const data = await response.json()
+
+                if (data.success) {
+                    this.showSuccess = true
+                    this.successMessage = data.message
+                    this.closeModal()
+                    
+                    // Hide success message after 3 seconds
+                    setTimeout(() => {
+                        this.showSuccess = false
+                    }, 3000)
+                } else {
+                    this.showError = true
+                    this.errorMessage = data.message
+                    
+                    // Hide error message after 3 seconds
+                    setTimeout(() => {
+                        this.showError = false
+                    }, 3000)
+                }
+            } catch (error) {
+                this.showError = true
+                this.errorMessage = 'Terjadi kesalahan saat memproses pesanan'
+                
+                setTimeout(() => {
+                    this.showError = false
+                }, 3000)
+            } finally {
+                this.isLoading = false
+            }
         }
     }
 }

@@ -32,14 +32,18 @@
                     {{ $item->product->name }}
                 </h4>
 
-                <p class="text-sm mt-2">qty = {{ $item->quantity }}</p>
+                <p class="text-sm font-medium mt-2">Quantity = {{ $item->quantity }}</p>
 
-                <p class="text-sm mt-1">
+                <p class="text-sm font-medium mt-1">
                     Total Rp {{ number_format($item->quantity * $item->price, 0, ',', '.') }}
                 </p>
 
-                <p class="text-sm mt-1 text-gray-600">
-                    Pembeli {{ $order->user->email }}
+                <p class="text-sm mt-3 text-gray-600">
+                    Buyer = {{ $order->user->email }}
+                </p>
+
+                <p class="text-sm mt-2 text-gray-500">
+                    {{ $order->order_date->format('d M Y - H:i') }}
                 </p>
             </div>
 

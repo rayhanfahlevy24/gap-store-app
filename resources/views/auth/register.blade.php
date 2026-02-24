@@ -16,42 +16,57 @@
         </div>
 
         <form method="POST" action="{{ route('register.post') }}" class="space-y-4">
-            @csrf
+    @csrf
 
-            <!-- Email -->
-            <div>
-                <label class="block text-sm mb-1">Email</label>
-                <input type="email" name="email"
-                    class="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                    placeholder="Enter your email" required>
-            </div>
+    @php
+        $inputClass = "w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2";
+        $errorClass = "border-red-500 focus:ring-red-500";
+        $normalClass = "border-gray-300 focus:ring-blue-600";
+    @endphp
 
-            <!-- Password -->
-            <div>
-                <label class="block text-sm mb-1">Password</label>
-                <input type="password" name="password"
-                    class="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                    placeholder="Enter your password" required>
-            </div>
+    <!-- Email -->
+    <div>
+        <label class="block text-sm font-medium mb-1">Email</label>
+        <input type="email" name="email"
+            value="{{ old('email') }}"
+            class="{{ $inputClass }} {{ $errors->has('email') ? $errorClass : $normalClass }}"
+            placeholder="Enter your email">
 
-            <!-- Confirm Password -->
-            <div>
-                <label class="block text-sm mb-1">Confirm Password</label>
-                <input type="password" name="password_confirmation"
-                    class="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                    placeholder="Confirm password" required>
-            </div>
+        @error('email')
+            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+        @enderror
+    </div>
 
-            <div class="text-center text-sm">
-                Already have an account?
-                <a href="{{ route('login') }}" class="text-blue-600 font-semibold">Sign In</a>
-            </div>
+    <!-- Password -->
+    <div>
+        <label class="block text-sm font-medium mb-1">Password</label>
+        <input type="password" name="password"
+            class="{{ $inputClass }} {{ $errors->has('password') ? $errorClass : $normalClass }}"
+            placeholder="Enter your password">
 
-            <button type="submit"
-                class="w-full bg-blue-900 text-white py-2 rounded-md hover:bg-blue-800 transition">
-                Register
-            </button>
-        </form>
+        @error('password')
+            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <!-- Confirm Password -->
+    <div>
+        <label class="block text-sm font-medium mb-1">Confirm Password</label>
+        <input type="password" name="password_confirmation"
+            class="{{ $inputClass }} {{ $errors->has('password') ? $errorClass : $normalClass }}"
+            placeholder="Confirm password">
+    </div>
+
+    <div class="text-center text-sm">
+        Already have an account?
+        <a href="{{ route('login') }}" class="text-blue-600 font-semibold">Sign In</a>
+    </div>
+
+    <button type="submit"
+        class="w-full bg-blue-900 text-white py-2 rounded-md hover:bg-blue-800 transition">
+        Register
+    </button>
+</form>
 
     </div>
 </div>

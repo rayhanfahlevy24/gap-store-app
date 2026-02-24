@@ -31,7 +31,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'is_user'])->group(function () {
 
     Route::get('/home', function () {
         return view('home');
@@ -44,19 +44,15 @@ Route::middleware('auth')->group(function () {
         ->name('orders.store');
 });
 
-Route::post('/orders', [OrderController::class, 'store'])
-    ->middleware('auth')
-    ->name('orders.store');
-
 /*
 |--------------------------------------------------------------------------
 | ADMIN ROUTES
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth'])
+Route::middleware(['auth', 'is_admin'])
     ->prefix('admin')
-    ->name('admin.')   // 🔥 INI PENTING
+    ->name('admin.')
     ->group(function () {
 
         Route::get('/dashboard', function () {
