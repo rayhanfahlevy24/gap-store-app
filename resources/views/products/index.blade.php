@@ -10,18 +10,35 @@
     <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
         @foreach($products as $product)
         <div class="bg-white rounded-xl shadow p-6 text-center">
+
+            <!-- Product Image -->
             <img src="{{ asset('storage/'.$product->image) }}" 
                  class="h-48 mx-auto mb-4 object-contain">
 
+            <!-- Product Name -->
             <h3 class="font-semibold text-lg">{{ $product->name }}</h3>
-            <p class="text-gray-500 mb-2">Rp {{ number_format($product->price,0,',','.') }}</p>
 
+            <!-- Price -->
+            <p class="text-gray-500 mb-1">
+                Rp {{ number_format($product->price,0,',','.') }}
+            </p>
+
+            <!-- Current Stock -->
+            <p class="text-sm mb-3 
+                {{ $product->stock > 0 ? 'text-green-600' : 'text-red-600' }}">
+                Current Stock: {{ $product->stock }}
+            </p>
+
+            <!-- Buy Button -->
             <button 
                 @click="openModal({{ $product }})"
-                class="mt-2 bg-[#01119B] text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+                {{ $product->stock <= 0 ? 'disabled' : '' }}
+                class="mt-2 bg-[#01119B] text-white px-4 py-2 rounded-lg 
+                       hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
             >
-                Buy
+                {{ $product->stock > 0 ? 'Buy' : 'Out of Stock' }}
             </button>
+
         </div>
         @endforeach
     </div>
@@ -58,6 +75,12 @@
                         Rp <span x-text="formatPrice(selectedProduct.price)"></span>
                     </p>
 
+                    <!-- Show Current Stock in Modal -->
+                    <p class="text-sm text-gray-500 mt-1">
+                        Current Stock:
+                        <span x-text="selectedProduct.stock"></span>
+                    </p>
+
                     <p class="text-lg font-bold mt-2">
                         Total:
                         Rp <span x-text="formatPrice(selectedProduct.price * qty)"></span>
@@ -70,15 +93,19 @@
 
                         <span x-text="qty"></span>
 
-                        <button @click="qty++"
-                            class="px-3 py-1 bg-gray-200 rounded">+</button>
+                        <button 
+                            @click="qty < selectedProduct.stock ? qty++ : qty"
+                            class="px-3 py-1 bg-gray-200 rounded">
+                            +
+                        </button>
                     </div>
 
-                    <!-- Submit Button (AJAX) -->
+                    <!-- Submit Button -->
                     <button 
                         @click="submitOrder"
                         :disabled="isLoading"
-                        class="w-full bg-[#01119B] text-white py-2 rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
+                        class="w-full bg-[#01119B] text-white py-2 rounded-lg 
+                               hover:bg-blue-700 disabled:bg-gray-400"
                     >
                         <span x-show="!isLoading">Buy</span>
                         <span x-show="isLoading">Loading...</span>
@@ -160,15 +187,14 @@ function productPage() {
                     this.successMessage = data.message
                     this.closeModal()
                     
-                    // Hide success message after 3 seconds
                     setTimeout(() => {
                         this.showSuccess = false
-                    }, 3000)
+                        location.reload() // refresh supaya stock update
+                    }, 1500)
                 } else {
                     this.showError = true
                     this.errorMessage = data.message
                     
-                    // Hide error message after 3 seconds
                     setTimeout(() => {
                         this.showError = false
                     }, 3000)
