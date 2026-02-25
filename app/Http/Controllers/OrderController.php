@@ -32,7 +32,7 @@ class OrderController extends Controller
                 DB::rollBack();
                 return response()->json([
                     'success' => false,
-                    'message' => 'Stok produk tidak cukup. Stok tersedia: ' . $product->stock,
+                    'message' => 'Product stock is insufficient. Stock is available.: ' . $product->stock,
                 ], 422);
             }
 
@@ -62,7 +62,7 @@ class OrderController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Pembelian berhasil! Pesanan Anda telah disimpan.',
+                'message' => 'Purchase successful! Your order has been saved.',
                 'order' => $order,
             ]);
 

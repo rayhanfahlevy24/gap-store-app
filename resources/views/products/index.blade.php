@@ -189,7 +189,7 @@ function productPage() {
                     
                     setTimeout(() => {
                         this.showSuccess = false
-                        location.reload() // refresh supaya stock update
+                        location.reload() 
                     }, 1500)
                 } else {
                     this.showError = true
@@ -201,7 +201,7 @@ function productPage() {
                 }
             } catch (error) {
                 this.showError = true
-                this.errorMessage = 'Terjadi kesalahan saat memproses pesanan'
+                this.errorMessage = 'An error occurred while processing the order.'
                 
                 setTimeout(() => {
                     this.showError = false
