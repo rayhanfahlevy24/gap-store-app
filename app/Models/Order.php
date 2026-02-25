@@ -23,10 +23,6 @@ class Order extends Model
     /**
      * Get the user that placed the order
      */
-    public function product()
-    {
-        return $this->belongsTo(Product::class);
-    }
 
     public function user(): BelongsTo
     {

@@ -13,32 +13,29 @@
     <div class="border border-gray-200 rounded-xl p-6">
         <h3 class="text-sm text-gray-700 font-medium">Total Products</h3>
         <p class="text-3xl font-bold mt-3">
-            {{ \App\Models\Product::count() }}
+            {{ $totalProducts }}
         </p>
     </div>
 
     <div class="border border-gray-200 rounded-xl p-6">
         <h3 class="text-sm text-gray-700 font-medium">Total Stocks</h3>
         <p class="text-3xl font-bold mt-3">
-        {{ \App\Models\Product::sum('stock') }}
+            {{ $totalStocks }}
         </p>
     </div>
 
     <div class="border border-gray-200 rounded-xl p-6">
         <h3 class="text-sm text-gray-700 font-medium">Total User</h3>
         <p class="text-3xl font-bold mt-3">
-            {{ \App\Models\User::count() }}
+            {{ $totalUsers }}
         </p>
     </div>
 
     <div class="border border-gray-200 rounded-xl p-6">
         <h3 class="text-sm text-gray-700 font-medium">Total Purchases</h3>
         <p class="text-3xl font-bold mt-3">
-    {{ number_format(
-        \App\Models\OrderItem::sum(\DB::raw('quantity * price')),
-        0, ',', '.'
-    ) }}
-</p>
+            Rp {{ number_format($totalPurchases, 0, ',', '.') }}
+        </p>
     </div>
 
 </div>

@@ -17,16 +17,11 @@ public function index()
     $totalUsers    = User::count();
     $totalPurchases = Order::sum('total_price');
 
-    $latestOrder = Order::with('product', 'user')
-                        ->latest()
-                        ->first();
-
     return view('admin.dashboard', compact(
         'totalProducts',
         'totalStocks',
         'totalUsers',
         'totalPurchases',
-        'latestOrder' 
     ));
 }
 }
