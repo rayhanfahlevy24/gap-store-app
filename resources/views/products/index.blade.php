@@ -3,13 +3,13 @@
 @section('content')
 <div 
     x-data="productPage()" 
-    class="min-h-screen bg-gray-100 py-10 px-6"
+    class="min-h-screen bg-white py-10 px-6"
 >
 
     <!-- Product Grid -->
     <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
         @foreach($products as $product)
-        <div class="bg-white rounded-xl shadow p-6 text-center">
+        <div class="border border-gray-200 bg-white rounded-xl shadow p-6 text-center hover:shadow-lg transition">
 
             <!-- Product Image -->
             <img src="{{ asset('storage/'.$product->image) }}" 
